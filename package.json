@@ -7,7 +7,7 @@
 		"dev": "vite",
 		"build": "tsc && vite build",
 		"preview": "vite preview",
-		"publish": "dnhyxc-ci publish microReactShadcn",
+		"publish": "dnhyxc-ci publish remoteReactShadcn",
 		"deploy": "pnpm run build && pnpm run publish",
 		"restart": "npx dnhyxc-ci restart server -rsc 'pm2 restart server'"
 	},

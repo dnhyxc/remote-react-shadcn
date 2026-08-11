@@ -1,4 +1,4 @@
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical, ChevronRight, Zap, Puzzle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigation } from '@/router/NavigationContext';
 
@@ -27,12 +27,31 @@ export default function HomePage() {
 				<code className="text-teal-500">framework: react</code>
 				）。
 			</p>
-			<Button
-				onClick={() => navigate('/info')}
-				className="bg-teal-500 text-white hover:bg-teal-600"
-			>
-				打开说明页
-			</Button>
+
+			<div className="mt-2 flex flex-wrap gap-3">
+				<Button
+					onClick={() => navigate('/info')}
+					className="bg-teal-500 text-white hover:bg-teal-600"
+				>
+					<Zap className="size-4" />
+					打开说明页
+				</Button>
+				<Button
+					variant="outline"
+					onClick={() => navigate('/plugin')}
+				>
+					<Puzzle className="size-4" />
+					打开插件页
+					<ChevronRight className="size-4" />
+				</Button>
+				<Button
+					variant="outline"
+					onClick={() => navigate('/plugin/detail')}
+				>
+					<ChevronRight className="size-4" />
+					插件详情页
+				</Button>
+			</div>
 		</div>
 	);
 }
