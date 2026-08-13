@@ -151,10 +151,7 @@ function InfoPage({ bridge }: InfoPageProps) {
 						</section>
 
 						<div className="flex justify-center py-2">
-							<Button
-								className="bg-teal-500 text-white hover:bg-teal-600 px-6 py-3 text-base"
-								onClick={handleDetailNavigate}
-							>
+							<Button onClick={handleDetailNavigate}>
 								跳转到详情页
 								<ArrowRight className="size-4" />
 							</Button>
