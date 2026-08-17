@@ -426,24 +426,32 @@ function InfoPage({ bridge }: InfoPageProps) {
 										</DialogHeader>
 										<div className="py-4 space-y-3">
 											<div className="space-y-1">
-												<label className="text-sm font-medium">项目名称</label>
+												<label htmlFor="new-project-name" className="text-sm font-medium">
+													项目名称
+												</label>
 												<input
+													id="new-project-name"
 													type="text"
 													placeholder="请输入项目名称"
 													className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
 												/>
 											</div>
 											<div className="space-y-1">
-												<label className="text-sm font-medium">项目描述</label>
+												<label htmlFor="new-project-desc" className="text-sm font-medium">
+													项目描述
+												</label>
 												<textarea
+													id="new-project-desc"
 													placeholder="请输入项目描述"
 													className="flex h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
 												/>
 											</div>
 											<div className="space-y-1">
-												<label className="text-sm font-medium">技术栈</label>
+												<label htmlFor="new-project-stack" className="text-sm font-medium">
+													技术栈
+												</label>
 												<Select defaultValue="react">
-													<SelectTrigger>
+													<SelectTrigger id="new-project-stack">
 														<SelectValue />
 													</SelectTrigger>
 													<SelectContent>
