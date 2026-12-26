@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	Tooltip,
 	TooltipContent,
@@ -76,6 +76,40 @@ function InfoPage({ bridge }: InfoPageProps) {
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [selectedFramework, setSelectedFramework] = useState<string>("react");
 	const [selectedTheme, setSelectedTheme] = useState<string>("light");
+	const [lastPing, setLastPing] = useState("");
+	const [shareText, setShareText] = useState("hello from react");
+	const [fromVue, setFromVue] = useState("");
+
+	useEffect(() => {
+		const channel = bridge?.api.channel;
+		if (!channel) return;
+		const off = channel.on("getUserInfo", (envelope) => {
+			setLastPing(JSON.stringify(envelope));
+		});
+		const current = channel.get("getUserInfo");
+		if (current !== undefined) setLastPing(JSON.stringify(current));
+		// 主站转发后的宿主通道，插件只读
+		const offVue = channel.on("lab.fromVue", (envelope) => {
+			setFromVue(JSON.stringify(envelope.data));
+		});
+		const peer = channel.get("lab.fromVue");
+		if (peer !== undefined) setFromVue(JSON.stringify(peer));
+		return () => {
+			off();
+			offVue();
+		};
+	}, [bridge]);
+
+	function sendToVue() {
+		const text = shareText.trim();
+		if (!text) return;
+		// 私有短名 labShare，主站转发成宿主通道 lab.fromReact
+		bridge?.api.channel?.set(
+			"labShare",
+			{ text, at: Date.now() },
+			{ scope: "plugin" },
+		);
+	}
 
 	const theme = bridge?.api.theme ?? "light";
 	const locale = bridge?.api.locale ?? "zh-CN";
@@ -118,17 +152,79 @@ function InfoPage({ bridge }: InfoPageProps) {
 								{pluginVersion} · locale={locale} · theme={theme}
 							</p>
 						</div>
+						<div className="flex shrink-0 flex-col items-end gap-2">
+							<div className="flex shrink-0 gap-2">
+							<Button
+								variant="outline"
+								size="sm"
+								className="lucide-stroke-draw-hover shrink-0"
+								onClick={handleHostToast}
+							>
+								<Info className="size-4" />
+								Host Toast
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={!bridge?.api.channel}
+								onClick={() =>
+									bridge?.api.channel?.set(
+										"userInfo",
+										{
+											at: Date.now(),
+											username: "dnhyxc-a1",
+										},
+										{ scope: "plugin" },
+									)
+								}
+							>
+								回写主站
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={!bridge?.api.channel}
+								onClick={() => {
+									const current = bridge?.api.channel?.get("getUserInfo");
+									console.log(current, '获取用户信息')
+									if (current !== undefined) setLastPing(JSON.stringify(current));
+								}}
+							>
+								获取用户信息
+							</Button>
+						</div>
+						{lastPing ? (
+							<span className="max-w-56 truncate text-xs text-muted-foreground">
+								{lastPing}
+							</span>
+						) : null}
+						</div>
+					</div>
+				
+				</header>
+
+				<section className="mx-5.5 rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
+					<h2 className="mb-2 text-sm font-medium">发给 Vue 实验室</h2>
+					<div className="flex flex-wrap items-center gap-2">
+						<input
+							className="h-8 min-w-48 flex-1 rounded-md border border-theme/10 bg-theme-background px-2 text-sm"
+							value={shareText}
+							disabled={!bridge?.api.channel}
+							onChange={(event) => setShareText(event.target.value)}
+						/>
 						<Button
 							variant="outline"
 							size="sm"
-							className="lucide-stroke-draw-hover shrink-0"
-							onClick={handleHostToast}
+							disabled={!bridge?.api.channel}
+							onClick={sendToVue}
 						>
-							<Info className="size-4" />
-							Host Toast
+							经主站发送
 						</Button>
 					</div>
-				</header>
+					<p className="mt-2 text-xs text-muted-foreground">
+						来自 Vue：{fromVue || "尚未收到"}
+					</p>
+				</section>
 
 				<ScrollArea className="flex-1 min-h-0">
 					<div className="flex flex-col gap-4 p-5.5">

@@ -8,6 +8,35 @@ export interface HostBridgeProps {
 			off: (event: string, handler: (data?: unknown) => void) => void;
 			emit: (event: string, data?: unknown) => void;
 		};
+		channel?: {
+			get: (name: string, opts?: { scope?: 'plugin' }) => unknown;
+			set: (
+				name: string,
+				data: unknown,
+				opts?: { to?: string; scope?: 'plugin' },
+			) => void;
+			on: (
+				name: string,
+				handler: (envelope: {
+					channel: string;
+					data: unknown;
+					from: string;
+					pluginId: string;
+				}) => void,
+				fireImmediately?: boolean,
+				opts?: { scope?: 'plugin' },
+			) => () => void;
+			off: (
+				name: string,
+				handler: (envelope: {
+					channel: string;
+					data: unknown;
+					from: string;
+					pluginId: string;
+				}) => void,
+				opts?: { scope?: 'plugin' },
+			) => void;
+		};
 		storage?: {
 			get: (key: string) => Promise<string | null>;
 			set: (key: string, value: string) => Promise<void>;
