@@ -83,10 +83,11 @@ function InfoPage({ bridge }: InfoPageProps) {
 	useEffect(() => {
 		const channel = bridge?.api.channel;
 		if (!channel) return;
-		const off = channel.on("getUserInfo", (envelope) => {
+		// 订阅注册表 host.channels 已声明的公开短名；getUserInfo 已被宿主列为受限通道
+		const off = channel.on("userInfo", (envelope) => {
 			setLastPing(JSON.stringify(envelope));
 		});
-		const current = channel.get("getUserInfo");
+		const current = channel.get("userInfo");
 		if (current !== undefined) setLastPing(JSON.stringify(current));
 		// 主站转发后的宿主通道，插件只读
 		const offVue = channel.on("lab.fromVue", (envelope) => {
@@ -185,8 +186,7 @@ function InfoPage({ bridge }: InfoPageProps) {
 								size="sm"
 								disabled={!bridge?.api.channel}
 								onClick={() => {
-									const current = bridge?.api.channel?.get("getUserInfo");
-									console.log(current, '获取用户信息')
+									const current = bridge?.api.channel?.get("userInfo");
 									if (current !== undefined) setLastPing(JSON.stringify(current));
 								}}
 							>
