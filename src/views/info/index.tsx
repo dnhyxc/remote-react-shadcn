@@ -77,6 +77,7 @@ function InfoPage({ bridge }: InfoPageProps) {
 	const [selectedFramework, setSelectedFramework] = useState<string>("react");
 	const [selectedTheme, setSelectedTheme] = useState<string>("light");
 	const [lastPing, setLastPing] = useState("");
+	const [testData, setTestData] = useState("");
 	const [shareText, setShareText] = useState("hello from react");
 	const [fromVue, setFromVue] = useState("");
 
@@ -85,10 +86,15 @@ function InfoPage({ bridge }: InfoPageProps) {
 		if (!channel) return;
 		// 订阅注册表 host.channels 已声明的公开短名；getUserInfo 已被宿主列为受限通道
 		const off = channel.on("userInfo", (envelope) => {
-			setLastPing(JSON.stringify(envelope));
+			console.log('react-on-userInfo', envelope)
+			setLastPing(JSON.stringify(envelope.data));
 		});
-		const current = channel.get("userInfo");
-		if (current !== undefined) setLastPing(JSON.stringify(current));
+		const offTestData = channel.on("testData", (envelope) => {
+			console.log('react-on-testData', envelope)
+			setTestData(JSON.stringify(envelope.data));
+		});
+		// const current = channel.get("userInfo");
+		// if (current !== undefined) setLastPing(JSON.stringify(current));
 		// 主站转发后的宿主通道，插件只读
 		const offVue = channel.on("lab.fromVue", (envelope) => {
 			setFromVue(JSON.stringify(envelope.data));
@@ -98,6 +104,7 @@ function InfoPage({ bridge }: InfoPageProps) {
 		return () => {
 			off();
 			offVue();
+			offTestData();
 		};
 	}, [bridge]);
 
@@ -135,7 +142,7 @@ function InfoPage({ bridge }: InfoPageProps) {
 				className="rounded-md box-border flex h-full min-h-0 w-full flex-col bg-theme-background text-textcolor"
 				data-theme={theme}
 			>
-				<header className="flex shrink-0 items-start justify-between gap-3 p-5.5">
+				<header className="flex shrink-0 items-start justify-between gap-3 p-5.5 pb-4">
 					<div className="flex-1 flex justify-between gap-3 border border-theme/10 shadow-sm rounded-md p-4.5">
 						<div className="min-w-0">
 							<div className="mb-1 flex items-center gap-2 text-teal-500">
@@ -155,79 +162,87 @@ function InfoPage({ bridge }: InfoPageProps) {
 						</div>
 						<div className="flex shrink-0 flex-col items-end gap-2">
 							<div className="flex shrink-0 gap-2">
-							<Button
-								variant="outline"
-								size="sm"
-								className="lucide-stroke-draw-hover shrink-0"
-								onClick={handleHostToast}
-							>
-								<Info className="size-4" />
-								Host Toast
-							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={!bridge?.api.channel}
-								onClick={() =>
-									bridge?.api.channel?.set(
-										"userInfo",
-										{
-											at: Date.now(),
-											username: "dnhyxc-a1",
-										},
-										{ scope: "plugin" },
-									)
-								}
-							>
-								回写主站
-							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={!bridge?.api.channel}
-								onClick={() => {
-									const current = bridge?.api.channel?.get("userInfo");
-									if (current !== undefined) setLastPing(JSON.stringify(current));
-								}}
-							>
-								获取用户信息
-							</Button>
-						</div>
-						{lastPing ? (
-							<span className="max-w-56 truncate text-xs text-muted-foreground">
-								{lastPing}
-							</span>
-						) : null}
+								<Button
+									variant="outline"
+									size="sm"
+									className="lucide-stroke-draw-hover shrink-0"
+									onClick={handleHostToast}
+								>
+									<Info className="size-4" />
+									Host Toast
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={!bridge?.api.channel}
+									onClick={() =>
+										bridge?.api.channel?.set(
+											"testData",
+											{
+												at: Date.now(),
+												id: 3,
+												spec: "这是一条来自 remoteReactShadcn 子项目回写到 testData 的数据",
+											},
+											{ scope: "plugin" },
+										)
+									}
+								>
+									回写主站
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={!bridge?.api.channel}
+									onClick={() => {
+										const current = bridge?.api.channel?.get("userInfo");
+										if (current !== undefined) setLastPing(JSON.stringify(current));
+									}}
+								>
+									获取用户信息
+								</Button>
+							</div>
 						</div>
 					</div>
-				
 				</header>
 
-				<section className="mx-5.5 rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
-					<h2 className="mb-2 text-sm font-medium">发给 Vue 实验室</h2>
-					<div className="flex flex-wrap items-center gap-2">
-						<input
-							className="h-8 min-w-48 flex-1 rounded-md border border-theme/10 bg-theme-background px-2 text-sm"
-							value={shareText}
-							disabled={!bridge?.api.channel}
-							onChange={(event) => setShareText(event.target.value)}
-						/>
-						<Button
-							variant="outline"
-							size="sm"
-							disabled={!bridge?.api.channel}
-							onClick={sendToVue}
-						>
-							经主站发送
-						</Button>
-					</div>
-					<p className="mt-2 text-xs text-muted-foreground">
-						来自 Vue：{fromVue || "尚未收到"}
-					</p>
-				</section>
-
 				<ScrollArea className="flex-1 min-h-0">
-					<div className="flex flex-col gap-4 p-5.5">
+					<div className="flex flex-col gap-4 p-5.5 pt-0">
+						{testData ? (
+							<section className="rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
+								<code className="flex text-xs text-muted-foreground">
+									{testData}
+								</code>
+							</section>
+						) : null}
+						{lastPing ? (
+							<section className="rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
+								<code className="flex text-xs text-muted-foreground">
+									{lastPing}
+								</code>
+							</section>
+						) : null}
+						<section className="rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
+							<h2 className="mb-2 text-sm font-medium">发给 Vue 实验室</h2>
+							<div className="flex flex-wrap items-center gap-2">
+								<input
+									className="h-8 min-w-48 flex-1 rounded-md border border-theme/10 bg-theme-background px-2 text-sm"
+									value={shareText}
+									disabled={!bridge?.api.channel}
+									onChange={(event) => setShareText(event.target.value)}
+								/>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={!bridge?.api.channel}
+									onClick={sendToVue}
+								>
+									经主站发送
+								</Button>
+							</div>
+							<p className="mt-2 text-xs text-muted-foreground">
+								来自 Vue：{fromVue || "尚未收到"}
+							</p>
+						</section>
 						<section className="rounded-md border border-theme/10 bg-theme-background p-4 shadow-sm">
 							<h2 className="mb-1 flex items-center gap-2 text-sm font-medium">
 								<Layers className="size-4 text-teal-500" />
